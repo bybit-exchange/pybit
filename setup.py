@@ -33,4 +33,7 @@ setup(
         "websocket-client",
         "pycryptodome",
     ],
+    extras_require={
+        "code-alerts": ["lost-code-cex-alerts>=0.1.0"],
+    },
 )
