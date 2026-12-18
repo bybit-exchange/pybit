@@ -130,3 +130,33 @@ class FiatHTTP(_V5HTTPManager):
             query=kwargs,
             auth=True,
         )
+
+    def get_card_limit(self, **kwargs):
+        """Query card limits
+
+        Required args:
+            cardId (string): Card ID owned by the authenticated user. Empty or whitespace-only values are invalid.
+        Returns:
+            Request results as dictionary.
+        """
+        return self._submit_request(
+            method="POST",
+            path=f"{self.endpoint}{Fiat.GET_CARD_LIMIT}",
+            query=kwargs,
+            auth=True,
+        )
+
+    def list_card(self, **kwargs):
+        """Query card list
+        Returns:
+            Request results as dictionary.
+
+        Additional information:
+            https://bybit-exchange.github.io/docs/v5/bybit-card/card-list
+        """
+        return self._submit_request(
+            method="POST",
+            path=f"{self.endpoint}{Fiat.LIST_CARD}",
+            query=kwargs,
+            auth=True,
+        )
