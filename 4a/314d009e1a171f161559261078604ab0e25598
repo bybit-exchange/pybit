@@ -1,0 +1,47 @@
+pybit/market.py
+  s_46749309998f43::t_25d7d02f8c8731 30
+  s_46749309998f43::t_94191cb3560b54 29
+pybit/spot_margin_trade.py
+  s_46749309998f43::t_25d7d02f8c8731 45
+  s_46749309998f43::t_54fb7675b4e796 43-44
+pybit/_v5_fiat.py
+  s_46749309998f43::t_c91d0c13681907 153-155
+  s_46749309998f43::t_db5f08221a9326 150-152
+  s_46749309998f43::t_8441f987eca56b 156-158
+  s_46749309998f43::t_db611cdc2f60fc 133-149,159-162
+pybit/fiat.py
+  s_46749309998f43::t_25d7d02f8c8731 15
+  s_46749309998f43::t_29c24542e4b601 13-14
+CHANGELOG.md
+  s_cc5b19145f2aa0::t_d91895af787e74 1-16
+pybit/__init__.py
+  s_cc5b19145f2aa0::t_e5d789695b21ff 1
+pybit/_v5_market.py
+  s_46749309998f43::t_d83c13645b1d51 420-431
+pybit/_v5_spot_margin_trade.py
+  s_46749309998f43::t_1262586489b8e5 578-604
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2-bit.2+419f699",
+  "base_commit_sha": "4a314d009e1a171f161559261078604ab0e25598",
+  "prompts": {},
+  "sessions": {
+    "s_46749309998f43": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28728-2967-7f62-8412-c2280b7ecaf4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "doris-xiao-bybit <doris.xiao@bybit.com>"
+    },
+    "s_cc5b19145f2aa0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d5e-54d9-7c40-835e-602f69bb65f3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "doris-xiao-bybit <doris.xiao@bybit.com>"
+    }
+  }
+}
