@@ -40,5 +40,8 @@ class SpotMarginTrade(str, Enum):
     QUERY_FIXED_BORROW_PENALTY_INTEREST = "/v5/spot-margin-trade/fixedborrow-interest-accrued"
     CANCEL_FIXED_BORROW_ORDER = "/v5/spot-margin-trade/fixedborrow-order-cancel"
 
+    GET_TRADE_AUTO_REPAY = "/v5/spot-margin-trade/get-trade-auto-repay"
+    SET_TRADE_AUTO_REPAY = "/v5/spot-margin-trade/set-trade-auto-repay"
+
     def __str__(self) -> str:
         return self.value

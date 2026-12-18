@@ -575,3 +575,30 @@ class SpotMarginTradeHTTP(_V5HTTPManager):
             query=kwargs,
             auth=True,
         )
+
+    def get_trade_auto_repay(self, **kwargs):
+        """Get Trade Auto Repay
+        Returns:
+            Request results as dictionary.
+        """
+        return self._submit_request(
+            method="GET",
+            path=f"{self.endpoint}{SpotMarginTrade.GET_TRADE_AUTO_REPAY}",
+            query=kwargs,
+            auth=True,
+        )
+
+    def set_trade_auto_repay(self, **kwargs):
+        """Set Trade Auto Repay
+
+        Required args:
+            autoRepay (string): "1" enables trade auto repayment; "0" disables it.
+        Returns:
+            Request results as dictionary.
+        """
+        return self._submit_request(
+            method="POST",
+            path=f"{self.endpoint}{SpotMarginTrade.SET_TRADE_AUTO_REPAY}",
+            query=kwargs,
+            auth=True,
+        )

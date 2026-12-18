@@ -1,3 +1,19 @@
+## 5.18.1 — 2026-12-18
+
+### New Methods (5)
+- get_card_limit
+- list_card
+- query_connection_limit
+- get_trade_auto_repay
+- set_trade_auto_repay
+
+### New Endpoint Keys (5)
+- Fiat.GET_CARD_LIMIT
+- Fiat.LIST_CARD
+- Market.QUERY_CONNECTION_LIMIT
+- SpotMarginTrade.GET_TRADE_AUTO_REPAY
+- SpotMarginTrade.SET_TRADE_AUTO_REPAY
+
 # Changelog
 
 ## [5.18.0] - 2026-11-24
