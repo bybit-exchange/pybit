@@ -417,3 +417,15 @@ class MarketHTTP(_V5HTTPManager):
             path=f"{self.endpoint}{Market.GET_OPTION_BASE_COINS}",
             query=kwargs,
         )
+
+    def query_connection_limit(self, **kwargs):
+        """Query Institutional Connection Limits
+        Returns:
+            Request results as dictionary.
+        """
+        return self._submit_request(
+            method="GET",
+            path=f"{self.endpoint}{Market.QUERY_CONNECTION_LIMIT}",
+            query=kwargs,
+            auth=True,
+        )

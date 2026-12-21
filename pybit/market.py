@@ -26,5 +26,7 @@ class Market(str, Enum):
     GET_FEE_GROUP_INFO = "/v5/market/fee-group-info"
     GET_OPTION_BASE_COINS = "/v5/market/option-base-coins"
 
+    QUERY_CONNECTION_LIMIT = "/v5/ins/connection-limit"
+
     def __str__(self) -> str:
         return self.value
