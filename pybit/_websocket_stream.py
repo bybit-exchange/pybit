@@ -177,8 +177,8 @@ class _WebSocketManager:
                     break
                 time.sleep(SOCKET_WAIT_INTERVAL)
 
-            # If connection was not successful, raise error.
-            if not infinitely_reconnect and retries <= 0:
+            # Exhausting the retry budget is only an error if the last attempt failed.
+            if not infinitely_reconnect and retries <= 0 and not self.is_connected():
                 self.exit()
                 raise websocket.WebSocketTimeoutException(
                     f"WebSocket {self.ws_name} ({self.endpoint}) connection "
