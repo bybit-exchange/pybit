@@ -328,6 +328,9 @@ class _V5WebSocketManager(_WebSocketManager):
 
         self.subscriptions = {}
 
+        # Topics awaiting an unsubscribe response, by req_id.
+        self.pending_unsubscriptions = {}
+
         self.standard_private_topics = [
             "position",
             "execution",
@@ -397,21 +400,15 @@ class _V5WebSocketManager(_WebSocketManager):
         connection.
         """
 
-        sub = None
-        for _,value in self.subscriptions.items(): # Find subscribe message
-            if topic in value:
-                sub=value
-                break
-
-        if sub:
-            # The original `req_id` from the subscription message is intentionally
-            # left unchanged. Only the `"op"` field is updated to `"unsubscribe"`.
-            # This ensures that when the server responds, it uses the same `req_id`,
-            # allowing `_process_unsubscription_message` to correctly identify and
-            # remove the corresponding subscription.
-       
-            unsub_message = json.loads(sub)
-            unsub_message["op"] = "unsubscribe"
+        if topic in self.get_subscription_topics():
+            # Only the given topic is sent, because a subscription can hold
+            # several. The new `req_id` lets `_process_unsubscription_message`
+            # tell which topic the server's response refers to.
+            req_id = str(uuid4())
+            self.pending_unsubscriptions[req_id] = topic
+            unsub_message = {
+                "op": "unsubscribe", "req_id": req_id, "args": [topic]
+            }
 
             self.ws.send(json.dumps(unsub_message))
             logger.debug("Unsubscribe request sent for topic: %s", topic)
@@ -530,13 +527,24 @@ class _V5WebSocketManager(_WebSocketManager):
 
     def _process_unsubscription_message(self,message):
         if message.get("req_id"):
-            if message.get("success") is True and message["req_id"] in self.subscriptions:
-                topic = json.loads(self.subscriptions[message["req_id"]])["args"][0]
-                self.subscriptions.pop(message["req_id"]) # Remove from active subscriptions
-                self._pop_callback(topic) # Remove topic from callbacks
+            topic = self.pending_unsubscriptions.pop(message["req_id"], None)
+            if message.get("success") is True and topic is not None:
+                self._remove_subscription_topic(topic) # Remove from active subscriptions
+                self.callback_directory.pop(topic, None) # Remove topic from callbacks
                 logger.debug(f"Unsubscription from {topic} successful.")
             else:
                 logger.error("Unsubscription for request_id '%s' failed. Message: %s", message["req_id"], message)
+
+    def _remove_subscription_topic(self, topic):
+        for req_id, subscription in list(self.subscriptions.items()):
+            message = json.loads(subscription)
+            if topic not in message["args"]:
+                continue
+            message["args"].remove(topic)
+            if message["args"]:
+                self.subscriptions[req_id] = json.dumps(message)
+            else:
+                self.subscriptions.pop(req_id)
 
     def _process_normal_message(self, message):
         topic = message["topic"]
