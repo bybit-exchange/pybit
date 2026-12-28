@@ -13,7 +13,7 @@ import websocket
 from pybit._http_manager import _V5HTTPManager
 from pybit._websocket_stream import _WebSocketManager
 from pybit._websocket_trading import _V5TradeWebSocketManager
-from pybit.unified_trading import HTTP
+from pybit.unified_trading import HTTP, WebSocket
 from pybit.exceptions import InvalidRequestError
 from pybit import _http_manager
 
@@ -222,6 +222,77 @@ class _FakeTimer:
 
     def cancel(self):
         self.cancelled = True
+
+
+@pytest.fixture
+def mocked_websocket_connections(monkeypatch):
+    def configure(outcomes):
+        connections = []
+
+        def create_app(**kwargs):
+            connected = outcomes[len(connections)]
+            ws = _FakeWS(connected=False)
+
+            def run_forever(**kwargs):
+                ws.sock.connected = connected
+
+            ws.run_forever = run_forever
+            connections.append(ws)
+            return ws
+
+        class MockThread:
+            def __init__(self, target):
+                self.target = target
+
+            def start(self):
+                self.target()
+
+            def is_alive(self):
+                return bool(connections[-1].sock.connected)
+
+        monkeypatch.setattr(
+            "pybit._websocket_stream.websocket.WebSocketApp", create_app
+        )
+        monkeypatch.setattr("pybit._websocket_stream.threading.Thread", MockThread)
+        monkeypatch.setattr(
+            _WebSocketManager, "_send_initial_ping", lambda self: None
+        )
+        return connections
+
+    return configure
+
+
+@pytest.mark.parametrize("outcomes,retries", [
+    ([True], 1),
+    ([False, True], 2),
+    ([False, True], 0),
+])
+def test_websocket_connect_accepts_successful_final_attempt(
+    mocked_websocket_connections, outcomes, retries
+):
+    connections = mocked_websocket_connections(outcomes)
+
+    ws = WebSocket(channel_type="linear", testnet=False, retries=retries)
+
+    assert len(connections) == len(outcomes)
+    assert ws.is_connected()
+    assert not ws.exited
+    assert not ws.attempting_connection
+    ws.orderbook_stream(depth=50, symbol="BTCUSDT", callback=lambda _: None)
+    assert len(connections[-1].sent_messages) == 1
+    assert ws.get_subscription_topics() == ["orderbook.50.BTCUSDT"]
+
+
+def test_websocket_connect_raises_when_retry_budget_exhausted(
+    mocked_websocket_connections,
+):
+    connections = mocked_websocket_connections([False, False])
+
+    with pytest.raises(websocket.WebSocketTimeoutException):
+        WebSocket(channel_type="linear", testnet=False, retries=2)
+
+    assert len(connections) == 2
+    assert connections[-1].closed
 
 
 def test_websocket_exit_cancels_custom_ping_timer():
