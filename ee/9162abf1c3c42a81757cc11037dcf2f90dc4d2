@@ -1,0 +1,28 @@
+pybit/_websocket_stream.py
+  s_73636899ccbbb2::t_0a0a4cb6e6c279 409-417,540-543,548-552,554-557
+  s_73636899ccbbb2::t_8a2999aa7ef6f3 322-323,351-353,419-423
+  s_73636899ccbbb2::t_cff36bc86f73d7 406-408,553
+  s_73636899ccbbb2::t_e2f7f6517d72d2 354
+  s_73636899ccbbb2::t_3c85e6c9a6f7e5 418
+  s_73636899ccbbb2::t_be1f243aacdfde 558
+tests/test_websocket_unsubscribe.py
+  s_73636899ccbbb2::t_0a0a4cb6e6c279 1-96
+  s_73636899ccbbb2::t_cff36bc86f73d7 127-153
+  s_73636899ccbbb2::t_863322455507ef 97-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2-bit.2+419f699",
+  "base_commit_sha": "ee9162abf1c3c42a81757cc11037dcf2f90dc4d2",
+  "prompts": {},
+  "sessions": {
+    "s_73636899ccbbb2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bb8e-57e7-7413-b439-d25aaf7bda44",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "doris-xiao-bybit <doris.xiao@bybit.com>"
+    }
+  }
+}
