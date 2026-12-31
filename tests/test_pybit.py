@@ -800,3 +800,25 @@ def test_upload_chat_file_sends_multipart_request(monkeypatch):
     )
     assert b'name="upload_file"; filename="proof.png"' in request.body
     assert b"abc" in request.body
+
+
+def test_upload_chat_file_replays_non_seekable_stream_on_retry():
+    manager = HTTP(
+        testnet=True, api_key=_api_key, api_secret=_api_secret, retry_delay=0
+    )
+    stream = Mock(spec=["read"])
+    stream.read.side_effect = io.BytesIO(b"chat attachment").read
+    expired = Mock(status_code=200)
+    expired.json.return_value = {"retCode": 10002, "retMsg": "recv_window expired"}
+    success = Mock(status_code=200)
+    success.json.return_value = {"retCode": 0, "retMsg": "OK"}
+    manager.client.send = Mock(side_effect=[expired, success])
+
+    result = manager.upload_chat_file(upload_file=stream, filename="proof.png")
+
+    assert result["retCode"] == 0
+    first, retry = [call.args[0] for call in manager.client.send.call_args_list]
+    assert b"chat attachment" in first.body
+    assert retry.body == first.body
+    stream.read.assert_called_once_with()
+    assert int(retry.headers["X-BAPI-RECV-WINDOW"]) == manager.recv_window + 2500
