@@ -399,6 +399,21 @@ def test_submit_request_retries_with_expanded_recv_window_after_10002():
     assert captured_recv_windows == [5000, 7500]
 
 
+def test_rate_limit_retry_with_past_reset_timestamp_does_not_sleep_negative(monkeypatch):
+    manager = _V5HTTPManager(api_key=_api_key, api_secret=_api_secret)
+
+    response = Mock()
+    response.headers = {"X-Bapi-Limit-Reset-Timestamp": "1000"}
+    response.url = "https://api.bybit.com/v5/order/realtime"
+
+    slept = []
+    monkeypatch.setattr(_http_manager.time, "sleep", lambda seconds: slept.append(seconds))
+
+    manager._handle_retryable_error(response, 10006, "Too many visits", 5000)
+
+    assert slept == [0]
+
+
 def test_submit_request_returns_response_when_retcode_is_ignored():
     manager = _V5HTTPManager(api_key=_api_key, api_secret=_api_secret)
     manager.ignore_codes.add(110043)
