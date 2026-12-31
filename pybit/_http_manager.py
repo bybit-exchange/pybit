@@ -270,13 +270,14 @@ class _V5HTTPManager:
         Submits an authenticated multipart file request to the API.
         """
         query = self._clean_query(query)
+        # A non-seekable upload can only be read once. Rebuild headers on each retry.
+        req_params, content_type = self.prepare_file_payload(query)
         recv_window = self.recv_window
         retries_attempted = self.max_retries
 
         while retries_attempted > 0:
             retries_attempted -= 1
             try:
-                req_params, content_type = self.prepare_file_payload(query)
                 headers = (
                     self._prepare_headers(
                         req_params,
