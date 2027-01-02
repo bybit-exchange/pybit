@@ -560,14 +560,17 @@ class _V5WebSocketManager(_WebSocketManager):
         topic = message["topic"]
         if "orderbook" in topic:
             self._process_delta_orderbook(message, topic)
-            callback_data = copy.deepcopy(message)
-            callback_data["type"] = "snapshot"
-            callback_data["data"] = self.data[topic]
+            # Each side contains mutable [price, size] pairs.
+            book = self.data[topic].copy()
+            for side in ("a", "b"):
+                if side in book:
+                    book[side] = [level.copy() for level in book[side]]
+            callback_data = dict(message, type="snapshot", data=book)
         elif "tickers" in topic:
             self._process_delta_ticker(message, topic)
-            callback_data = copy.deepcopy(message)
-            callback_data["type"] = "snapshot"
-            callback_data["data"] = self.data[topic]
+            callback_data = dict(
+                message, type="snapshot", data=copy.deepcopy(self.data[topic])
+            )
         else:
             callback_data = message
         callback_function = self._get_callback(topic)
